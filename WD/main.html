@@ -1,0 +1,55 @@
+<!DOCTYPE html
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Emotion Based Music Player</title>
+    <style>
+        body {
+            background: #111;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 40px;
+        }
+        h1 {
+            color: #51d1fc;
+        }
+        #emotion {
+            font-size: 2rem;
+            margin: 20px 0;
+        }
+        #music {
+            margin: 20px 0;
+            font-size: 1.1rem;
+        }
+        button {
+            padding: 10px 20px;
+            background: #2196F3;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            margin: 10px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1565C0;
+        }
+    </style>
+    <script type="text/javascript">
+        function updateEmotion(emotion) {
+            document.getElementById('emotion').innerText = "Detected Emotion: " + emotion;
+        }
+        function updateSong(song) {
+            document.getElementById('music').innerText = "Playing: " + song;
+        }
+    </script>
+</head>
+<body>
+    <h1>Emotion Based Music Player</h1>
+    <div id="emotion">Detected Emotion: -</div>
+    <div id="music">No song playing</div>
+    <button onclick="eel.capture()();">Capture Emotion</button>
+    <button onclick="eel.random_song()();">Play Random Song</button>
+    <script type="text/javascript" src="/eel.js"></script>
+</body>
+</html>
