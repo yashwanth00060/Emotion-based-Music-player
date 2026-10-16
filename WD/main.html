@@ -1,55 +1,1266 @@
-<!DOCTYPE html
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Emotion Based Music Player</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101216">
+    <title>Emotion Music Player</title>
     <style>
+        :root {
+            color-scheme: dark;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #101216;
+            color: #f5f3ef;
+            font-synthesis: none;
+            text-rendering: optimizeLegibility;
+            --muted: #9799a2;
+            --line: rgba(255, 255, 255, 0.09);
+            --mint: #a8f0d3;
+            --coral: #ff9e86;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            background: #111;
-            color: #fff;
-            font-family: Arial, sans-serif;
-            text-align: center;
-            padding: 40px;
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            background:
+                radial-gradient(ellipse at 50% 38%, rgba(105, 130, 115, 0.12), transparent 42%),
+                #101216;
         }
-        h1 {
-            color: #51d1fc;
-        }
-        #emotion {
-            font-size: 2rem;
-            margin: 20px 0;
-        }
-        #music {
-            margin: 20px 0;
-            font-size: 1.1rem;
-        }
+
         button {
-            padding: 10px 20px;
-            background: #2196F3;
-            color: #fff;
-            border: none;
-            border-radius: 5px;
-            margin: 10px;
+            font: inherit;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .topbar {
+            width: min(1120px, calc(100% - 48px));
+            height: 82px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: #f5f3ef;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 34px;
+            height: 34px;
+            place-items: center;
+            border: 1px solid rgba(168, 240, 211, 0.24);
+            border-radius: 11px;
+            background: rgba(168, 240, 211, 0.08);
+            color: var(--mint);
+            font-size: 18px;
+        }
+
+        .local-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #b9bbc2;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+        }
+
+        .local-tag::before {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--mint);
+            content: "";
+            box-shadow: 0 0 12px rgba(168, 240, 211, 0.6);
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .account-name {
+            color: #d5d6dc;
+            font-size: 12px;
+        }
+
+        .text-button {
+            padding: 8px 11px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: transparent;
+            color: #d5d6dc;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .text-button:hover {
+            border-color: rgba(168, 240, 211, 0.36);
+            color: var(--mint);
+        }
+
+        main {
+            width: min(1120px, calc(100% - 48px));
+            margin: 0 auto;
+        }
+
+        .auth-card {
+            width: min(100%, 440px);
+            margin: 90px auto 0;
+            padding: 30px;
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background: linear-gradient(145deg, rgba(34, 37, 43, 0.96), rgba(24, 26, 31, 0.96));
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.32);
+        }
+
+        .auth-card h1 {
+            font-size: 32px;
+            letter-spacing: -0.04em;
+        }
+
+        .auth-copy {
+            margin: 12px 0 24px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .auth-card label {
+            display: block;
+            margin: 17px 0 7px;
+            color: #c5c7ce;
+            font-size: 11px;
+            font-weight: 650;
+        }
+
+        .auth-card input {
+            width: 100%;
+            min-height: 44px;
+            padding: 0 12px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            outline: none;
+            background: rgba(0, 0, 0, 0.2);
+            color: #f5f3ef;
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .auth-card input:focus {
+            border-color: rgba(168, 240, 211, 0.62);
+            box-shadow: 0 0 0 3px rgba(168, 240, 211, 0.08);
+        }
+
+        .auth-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .auth-message {
+            min-height: 20px;
+            margin: 13px 0 0;
+            color: var(--coral);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .intro {
+            max-width: 700px;
+            margin: 76px auto 38px;
+            text-align: center;
+        }
+
+        .eyebrow {
+            margin: 0 0 17px;
+            color: var(--mint);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(36px, 6vw, 62px);
+            font-weight: 600;
+            letter-spacing: -0.055em;
+            line-height: 1.05;
+        }
+
+        .intro-copy {
+            max-width: 480px;
+            margin: 19px auto 0;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .player-card {
+            width: min(100%, 540px);
+            margin: 0 auto;
+            padding: 27px;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            background: linear-gradient(145deg, rgba(34, 37, 43, 0.96), rgba(24, 26, 31, 0.96));
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.32);
+        }
+
+        .card-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .section-label {
+            color: #b7b9c1;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.13em;
+        }
+
+        .status-pill {
+            padding: 7px 10px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            color: #b7b9c1;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+        }
+
+        .status-pill[data-state="recognized"] {
+            border-color: rgba(168, 240, 211, 0.2);
+            background: rgba(168, 240, 211, 0.08);
+            color: var(--mint);
+        }
+
+        .status-pill[data-state="error"] {
+            border-color: rgba(255, 158, 134, 0.22);
+            background: rgba(255, 158, 134, 0.08);
+            color: var(--coral);
+        }
+
+        .mood-display {
+            display: grid;
+            justify-items: center;
+            padding: 34px 10px 26px;
+        }
+
+        .mood-orb {
+            display: grid;
+            width: 142px;
+            height: 142px;
+            place-items: center;
+            border: 1px solid rgba(168, 240, 211, 0.19);
+            border-radius: 50%;
+            background:
+                radial-gradient(circle at 35% 28%, rgba(168, 240, 211, 0.22), transparent 42%),
+                linear-gradient(145deg, #283b36, #1c2826 74%);
+            box-shadow: 0 0 60px rgba(116, 199, 166, 0.11), inset 0 0 32px rgba(168, 240, 211, 0.06);
+            transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+        }
+
+        .mood-icon {
+            font-size: 58px;
+            line-height: 1;
+            filter: drop-shadow(0 5px 15px rgba(168, 240, 211, 0.18));
+        }
+
+        .mood-display[data-state="detecting"] .mood-orb {
+            animation: breathe 1.2s ease-in-out infinite;
+        }
+
+        .mood-display[data-state="error"] .mood-orb {
+            border-color: rgba(255, 158, 134, 0.4);
+            box-shadow: 0 0 45px rgba(255, 158, 134, 0.1);
+        }
+
+        .camera-preview {
+            display: block;
+            width: min(100%, 320px);
+            max-height: 210px;
+            margin: 0 auto 22px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: #08090b;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        .emotion-label {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 600;
+            letter-spacing: -0.03em;
+            text-align: center;
+            text-transform: capitalize;
+        }
+
+        .emotion-detail {
+            min-height: 24px;
+            margin: 9px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.55;
+            text-align: center;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .primary-button,
+        .secondary-button {
+            min-height: 48px;
+            border-radius: 13px;
+            transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+        }
+
+        .primary-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 0 18px;
+            border: 1px solid #b9f5dc;
+            background: var(--mint);
+            color: #11221c;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 750;
+        }
+
+        .primary-button:hover:not(:disabled) {
+            transform: translateY(-1px);
+            background: #c0f7e1;
+        }
+
+        .primary-button:disabled {
+            cursor: wait;
+            opacity: 0.72;
+        }
+
+        .secondary-button {
+            padding: 0 15px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.035);
+            color: #888b94;
+            cursor: not-allowed;
+            font-size: 12px;
+        }
+
+        .secondary-button:disabled {
+            opacity: 0.7;
+        }
+
+        #camera-button {
+            color: #d0d2d9;
             cursor: pointer;
         }
-        button:hover {
-            background: #1565C0;
+
+        .camera-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            margin: 17px 2px 0;
+            color: #858891;
+            font-size: 11px;
+            line-height: 1.55;
+        }
+
+        .camera-note span:first-child {
+            color: var(--mint);
+        }
+
+        .library-note {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            width: min(100%, 540px);
+            margin: 15px auto 0;
+            padding: 17px 20px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        .library-icon {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            flex: 0 0 auto;
+            place-items: center;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            color: #c1c3ca;
+            font-size: 17px;
+        }
+
+        .library-copy {
+            min-width: 0;
+        }
+
+        .library-copy strong {
+            display: block;
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        .library-copy p {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .playlist-card {
+            width: min(100%, 540px);
+            margin: 15px auto 0;
+            padding: 20px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        .playlist-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .playlist-heading h2 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 650;
+        }
+
+        .playlist-heading p {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .playlist-heading .storage-note {
+            max-width: 250px;
+            line-height: 1.5;
+        }
+
+        .upload-button {
+            display: inline-flex;
+            min-height: 38px;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 0 12px;
+            border: 1px solid rgba(168, 240, 211, 0.22);
+            border-radius: 10px;
+            background: rgba(168, 240, 211, 0.08);
+            color: var(--mint);
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 650;
+            white-space: nowrap;
+        }
+
+        .upload-button:hover {
+            background: rgba(168, 240, 211, 0.14);
+        }
+
+        .upload-button[aria-disabled="true"] {
+            cursor: wait;
+            opacity: 0.6;
+        }
+
+        .playlist-tools {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .emotion-select {
+            min-height: 38px;
+            padding: 0 10px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #1c1f24;
+            color: #d8d9df;
+            font: inherit;
+            font-size: 11px;
+        }
+
+        .playlist-list {
+            display: grid;
+            gap: 16px;
+            margin-top: 17px;
+        }
+
+        .emotion-group {
+            padding-top: 13px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .emotion-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            color: #d5d6dc;
+            font-size: 12px;
+            font-weight: 650;
+            text-transform: capitalize;
+        }
+
+        .emotion-count {
+            color: #858891;
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .playlist-empty {
+            margin: 0;
+            padding: 18px 10px;
+            color: #858891;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .song-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            padding: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.055);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.12);
+        }
+
+        .song-art {
+            display: grid;
+            width: 36px;
+            height: 36px;
+            flex: 0 0 auto;
+            place-items: center;
+            border-radius: 10px;
+            background: rgba(168, 240, 211, 0.08);
+            color: var(--mint);
+        }
+
+        .song-title {
+            overflow: hidden;
+            flex: 1 1 auto;
+            color: #e1e0e2;
+            font-size: 12px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .song-category-select {
+            width: 88px;
+            min-width: 0;
+            padding: 7px 5px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #1c1f24;
+            color: #bdbfc6;
+            font: inherit;
+            font-size: 10px;
+        }
+
+        .song-action {
+            min-width: 54px;
+            padding: 7px 9px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: transparent;
+            color: #bdbfc6;
+            cursor: pointer;
+            font-size: 10px;
+        }
+
+        .song-action:hover {
+            border-color: rgba(168, 240, 211, 0.3);
+            color: var(--mint);
+        }
+
+        .song-action.remove:hover {
+            border-color: rgba(255, 158, 134, 0.3);
+            color: var(--coral);
+        }
+
+        .audio-player {
+            display: block;
+            width: 100%;
+            height: 42px;
+            margin-top: 14px;
+        }
+
+        .playlist-message {
+            min-height: 16px;
+            margin: 9px 0 0;
+            color: var(--coral);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        footer {
+            padding: 28px 24px 34px;
+            color: #72757e;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        button:focus-visible {
+            outline: 2px solid white;
+            outline-offset: 3px;
+        }
+
+        @keyframes breathe {
+            50% {
+                transform: scale(1.04);
+                box-shadow: 0 0 75px rgba(116, 199, 166, 0.2), inset 0 0 38px rgba(168, 240, 211, 0.1);
+            }
+        }
+
+        @media (max-width: 560px) {
+            .topbar,
+            main {
+                width: min(100% - 32px, 1120px);
+            }
+
+            .topbar {
+                height: 68px;
+            }
+
+            .topbar-actions {
+                gap: 10px;
+            }
+
+            .local-tag {
+                display: none;
+            }
+
+            .account-name {
+                max-width: 110px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .auth-card {
+                margin-top: 55px;
+                padding: 23px 20px;
+            }
+
+            .intro {
+                margin: 56px auto 30px;
+            }
+
+            .intro-copy {
+                font-size: 14px;
+            }
+
+            .player-card {
+                padding: 21px 18px;
+                border-radius: 20px;
+            }
+
+            .mood-orb {
+                width: 126px;
+                height: 126px;
+            }
+
+            .actions {
+                grid-template-columns: 1fr;
+            }
+
+            .secondary-button {
+                min-height: 44px;
+            }
+
+            .library-note {
+                align-items: flex-start;
+                padding: 15px;
+            }
+
+            .playlist-card {
+                padding: 16px 13px;
+            }
+
+            .playlist-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .playlist-tools {
+                width: 100%;
+            }
+
+            .emotion-select,
+            .upload-button {
+                flex: 1;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
         }
     </style>
     <script type="text/javascript">
+        const moods = {
+            angry: { icon: "😠", detail: "A little intensity in the moment." },
+            happy: { icon: "😊", detail: "Looks like a bright moment." },
+            sad: { icon: "😔", detail: "Taking a quieter moment." },
+            neutral: { icon: "😐", detail: "A calm, balanced moment." }
+        };
+
+        let authToken = localStorage.getItem("moodPlayerToken") || "";
+        let cameraMode = "opencv";
+        let cameraStream = null;
+
+        function stopBrowserCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            const preview = document.getElementById("camera-preview");
+            preview.srcObject = null;
+            preview.hidden = true;
+            updateCameraButton(false);
+        }
+
+        function setMood(state, icon, label, detail, badge) {
+            document.getElementById("mood-display").dataset.state = state;
+            document.getElementById("mood-icon").textContent = icon;
+            document.getElementById("emotion-label").textContent = label;
+            document.getElementById("emotion-detail").textContent = detail;
+            const status = document.getElementById("status-pill");
+            status.dataset.state = state;
+            status.textContent = badge;
+        }
+
         function updateEmotion(emotion) {
-            document.getElementById('emotion').innerText = "Detected Emotion: " + emotion;
+            const mood = moods[emotion];
+            if (!mood) {
+                setMood("error", "!", "Unknown result", "The model returned an unsupported emotion.", "CHECK");
+                return;
+            }
+            setMood("recognized", mood.icon, emotion, mood.detail, "DETECTED");
         }
-        function updateSong(song) {
-            document.getElementById('music').innerText = "Playing: " + song;
+
+        async function captureEmotion() {
+            const button = document.getElementById("capture-button");
+            button.disabled = true;
+            document.getElementById("button-label").textContent = "Analyzing...";
+            setMood("detecting", "…", "Reading your expression", "Look toward the camera for a moment.", "SCANNING");
+            try {
+                if (cameraMode === "browser") {
+                    if (!cameraStream || !cameraStream.active) {
+                        throw new Error("Turn the camera on before analyzing your expression.");
+                    }
+                    const video = document.getElementById("camera-preview");
+                    const canvas = document.createElement("canvas");
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    if (!canvas.width || !canvas.height) {
+                        throw new Error("The camera is not ready yet. Try again in a moment.");
+                    }
+                    const frame = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.85));
+                    if (!frame) {
+                        throw new Error("Could not capture a frame from the camera.");
+                    }
+                    const form = new FormData();
+                    form.append("frame", frame, "camera-frame.jpg");
+                    const response = await fetch("/api/analyze", {
+                        method: "POST",
+                        headers: { "X-Session-Token": authToken },
+                        body: form
+                    });
+                    const result = await response.json();
+                    if (result.error) throw new Error(result.error);
+                    updateEmotion(result.emotion);
+                    return;
+                }
+                const result = await eel.getEmotion(authToken)();
+                if (result.error) {
+                    setMood("error", "!", "Couldn't detect a face", result.error, "TRY AGAIN");
+                    return;
+                }
+                if (result.status) {
+                    setMood("recognized", "✓", result.status, "Your emotion model is ready to use.", "UPDATED");
+                    return;
+                }
+                updateEmotion(result.emotion);
+            } catch (error) {
+                const detail = error.message || error.errorText || error.error || JSON.stringify(error);
+                setMood("error", "!", "Something went wrong", detail, "ERROR");
+            } finally {
+                button.disabled = false;
+                document.getElementById("button-label").textContent = "Analyze my expression";
+            }
         }
+
+        function showMessage(elementId, message) {
+            document.getElementById(elementId).textContent = message || "";
+        }
+
+        async function showAuthenticated(username) {
+            document.getElementById("auth-view").hidden = true;
+            document.getElementById("app-view").hidden = false;
+            document.getElementById("account-controls").hidden = false;
+            document.getElementById("account-name").textContent = username;
+            const camera = await eel.get_camera_mode(authToken)();
+            if (camera.error) {
+                showMessage("playlist-message", camera.error);
+                showSignedOut();
+                return;
+            }
+            cameraMode = camera.mode;
+            document.getElementById("camera-privacy-note").textContent = cameraMode === "browser"
+                ? "Your browser camera is off until enabled. An image is sent to the hosted app only when you request emotion analysis."
+                : "Camera access is needed for emotion detection. Analysis runs locally on this device.";
+            loadPlaylist();
+            refreshCameraStatus();
+        }
+
+        function showSignedOut() {
+            stopBrowserCamera();
+            authToken = "";
+            localStorage.removeItem("moodPlayerToken");
+            localStorage.removeItem("moodPlayerUsername");
+            document.getElementById("username").value = "";
+            document.getElementById("password").value = "";
+            document.getElementById("auth-view").hidden = false;
+            document.getElementById("app-view").hidden = true;
+            document.getElementById("account-controls").hidden = true;
+        }
+
+        async function authenticate(mode) {
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value;
+            const submit = document.getElementById("login-button");
+            submit.disabled = true;
+            showMessage("auth-message", "");
+            try {
+                const result = mode === "register"
+                    ? await eel.register_account(username, password)()
+                    : await eel.login_account(username, password)();
+                if (result.error) {
+                    showMessage("auth-message", result.error);
+                    return;
+                }
+                authToken = result.token;
+                localStorage.setItem("moodPlayerToken", authToken);
+                localStorage.setItem("moodPlayerUsername", result.username);
+                document.getElementById("password").value = "";
+                await showAuthenticated(result.username);
+            } catch (error) {
+                showMessage("auth-message", error.message || "Could not connect to the local app.");
+            } finally {
+                submit.disabled = false;
+            }
+        }
+
+        async function restoreSession() {
+            if (!authToken) {
+                showSignedOut();
+                return;
+            }
+            try {
+                const account = await eel.current_account(authToken)();
+                if (account.error) {
+                    showSignedOut();
+                    showMessage("auth-message", account.error);
+                    return;
+                }
+                await showAuthenticated(account.username);
+            } catch (error) {
+                showSignedOut();
+                showMessage("auth-message", "Could not connect to the local app.");
+            }
+        }
+
+        async function logout() {
+            const token = authToken;
+            showSignedOut();
+            try {
+                await eel.logout_account(token)();
+            } catch (error) {
+                showMessage("auth-message", error.message || "Could not sign out cleanly.");
+            }
+            document.getElementById("audio-player").pause();
+            document.getElementById("audio-player").removeAttribute("src");
+            document.getElementById("audio-player").load();
+        }
+
+        async function refreshCameraStatus() {
+            if (cameraMode === "browser") {
+                updateCameraButton(Boolean(cameraStream && cameraStream.active));
+                return;
+            }
+            try {
+                const result = await eel.camera_status(authToken)();
+                updateCameraButton(result.enabled);
+            } catch (error) {
+                showMessage("playlist-message", error.message || "Could not read camera status.");
+            }
+        }
+
+        function updateCameraButton(enabled) {
+            const button = document.getElementById("camera-button");
+            button.dataset.enabled = enabled ? "true" : "false";
+            button.textContent = enabled ? "Turn camera off" : "Turn camera on";
+            button.setAttribute("aria-pressed", String(enabled));
+            document.getElementById("camera-state").textContent = enabled
+                ? "Camera is on. Turn it off any time."
+                : "Camera is off until you turn it on.";
+        }
+
+        async function toggleCamera() {
+            const button = document.getElementById("camera-button");
+            button.disabled = true;
+            const turnOn = button.dataset.enabled !== "true";
+            showMessage("playlist-message", "");
+            try {
+                if (cameraMode === "browser") {
+                    if (turnOn) {
+                        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                            throw new Error("Camera access requires a secure HTTPS connection and a supported browser.");
+                        }
+                        cameraStream = await navigator.mediaDevices.getUserMedia({
+                            video: { facingMode: "user" },
+                            audio: false
+                        });
+                        const preview = document.getElementById("camera-preview");
+                        preview.srcObject = cameraStream;
+                        preview.hidden = false;
+                        await preview.play();
+                        cameraStream.getVideoTracks()[0].addEventListener("ended", () => {
+                            cameraStream = null;
+                            updateCameraButton(false);
+                        }, { once: true });
+                        updateCameraButton(true);
+                    } else {
+                        stopBrowserCamera();
+                    }
+                    return;
+                }
+                const result = await eel.set_camera_enabled(authToken, turnOn)();
+                if (result.error) {
+                    showMessage("playlist-message", result.error);
+                    return;
+                }
+                updateCameraButton(result.enabled);
+            } catch (error) {
+                showMessage("playlist-message", error.message || "Could not change camera state.");
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function loadPlaylist() {
+            try {
+                const result = await eel.get_playlist(authToken)();
+                if (result.error) {
+                    showMessage("playlist-message", result.error);
+                    if (result.error.includes("session has expired")) {
+                        showSignedOut();
+                    }
+                    return;
+                }
+                renderPlaylist(result.songs);
+            } catch (error) {
+                showMessage("playlist-message", error.message || "Could not load the playlist.");
+            }
+        }
+
+        function renderPlaylist(songs) {
+            const list = document.getElementById("playlist-list");
+            list.replaceChildren();
+            document.getElementById("song-count").textContent =
+                songs.length + (songs.length === 1 ? " track" : " tracks");
+            if (songs.length === 0) {
+                const empty = document.createElement("p");
+                empty.className = "playlist-empty";
+                empty.textContent = "Your playlist is empty. Add a song to get started.";
+                list.append(empty);
+            }
+
+            const emotions = ["angry", "happy", "sad", "neutral"];
+            for (const emotion of emotions) {
+                const emotionSongs = songs.filter(song => song.emotion === emotion);
+                const group = document.createElement("section");
+                group.className = "emotion-group";
+                const heading = document.createElement("div");
+                heading.className = "emotion-heading";
+                const name = document.createElement("span");
+                name.textContent = emotion;
+                const count = document.createElement("span");
+                count.className = "emotion-count";
+                count.textContent = emotionSongs.length + (emotionSongs.length === 1 ? " song" : " songs");
+                heading.append(name, count);
+                group.append(heading);
+
+                for (const song of emotionSongs) {
+                    const row = document.createElement("div");
+                    row.className = "song-row";
+                    const art = document.createElement("span");
+                    art.className = "song-art";
+                    art.setAttribute("aria-hidden", "true");
+                    art.textContent = "♫";
+                    const title = document.createElement("span");
+                    title.className = "song-title";
+                    title.textContent = song.name;
+                    const category = document.createElement("select");
+                    category.className = "song-category-select";
+                    category.setAttribute("aria-label", "Emotion category for " + song.name);
+                    for (const emotion of emotions) {
+                        const option = document.createElement("option");
+                        option.value = emotion;
+                        option.textContent = emotion;
+                        category.append(option);
+                    }
+                    category.value = song.emotion;
+                    category.addEventListener("change", () => changeSongEmotion(song, category.value));
+                    const play = document.createElement("button");
+                    play.type = "button";
+                    play.className = "song-action";
+                    play.textContent = "Play";
+                    play.addEventListener("click", () => playSong(song));
+                    const remove = document.createElement("button");
+                    remove.type = "button";
+                    remove.className = "song-action remove";
+                    remove.textContent = "Remove";
+                    remove.addEventListener("click", () => deleteSong(song));
+                    row.append(art, title, category, play, remove);
+                    group.append(row);
+                }
+                list.append(group);
+            }
+        }
+
+        async function changeSongEmotion(song, emotion) {
+            try {
+                const result = await eel.set_song_emotion(authToken, song.id, emotion)();
+                if (result.error) {
+                    showMessage("playlist-message", result.error);
+                    await loadPlaylist();
+                    return;
+                }
+                song.emotion = emotion;
+                await loadPlaylist();
+                showMessage("playlist-message", "Moved to " + emotion + ".");
+                document.getElementById("playlist-message").style.color = "var(--mint)";
+            } catch (error) {
+                showMessage("playlist-message", error.message || "Could not change this song's category.");
+                await loadPlaylist();
+            }
+        }
+
+        async function addSongs(files) {
+            if (!files.length) return;
+            const message = document.getElementById("playlist-message");
+            const addButton = document.getElementById("add-songs-button");
+            const fileInput = document.getElementById("song-files");
+            const emotion = document.getElementById("song-emotion").value;
+            fileInput.disabled = true;
+            addButton.setAttribute("aria-disabled", "true");
+            let added = 0;
+            const errors = [];
+            try {
+                for (const file of files) {
+                    const form = new FormData();
+                    form.append("emotion", emotion);
+                    form.append("audio", file, file.name);
+                    const response = await fetch("/upload-song", {
+                        method: "POST",
+                        headers: { "X-Session-Token": authToken },
+                        body: form
+                    });
+                    const result = await response.json();
+                    if (result.error) errors.push(file.name + ": " + result.error);
+                    else added += 1;
+                }
+                await loadPlaylist();
+                message.textContent = errors.length
+                    ? errors.join(" ")
+                    : added + (added === 1 ? " song added." : " songs added.");
+                if (errors.length) message.style.color = "var(--coral)";
+                else message.style.color = "var(--mint)";
+            } catch (error) {
+                showMessage("playlist-message", error.message || "Could not add these songs.");
+            } finally {
+                addButton.setAttribute("aria-disabled", "false");
+                fileInput.disabled = false;
+                fileInput.value = "";
+            }
+        }
+
+        async function playSong(song) {
+            const result = await eel.get_song_ticket(authToken, song.id)();
+            if (result.error) {
+                showMessage("playlist-message", result.error);
+                return;
+            }
+            const player = document.getElementById("audio-player");
+            player.src = "/media/" + encodeURIComponent(song.id)
+                + "?ticket=" + encodeURIComponent(result.ticket);
+            try {
+                await player.play();
+                document.getElementById("now-playing").textContent = "Now playing: " + song.name;
+                showMessage("playlist-message", "");
+            } catch (error) {
+                showMessage("playlist-message", "Playback could not start. Press play on the audio controls.");
+            }
+        }
+
+        async function deleteSong(song) {
+            if (!window.confirm("Remove “" + song.name + "” from your playlist?")) return;
+            const result = await eel.remove_song(authToken, song.id)();
+            if (result.error) {
+                showMessage("playlist-message", result.error);
+                return;
+            }
+            await loadPlaylist();
+            showMessage("playlist-message", "Song removed.");
+            document.getElementById("playlist-message").style.color = "var(--mint)";
+        }
+
+        document.addEventListener("DOMContentLoaded", restoreSession);
     </script>
 </head>
 <body>
-    <h1>Emotion Based Music Player</h1>
-    <div id="emotion">Detected Emotion: -</div>
-    <div id="music">No song playing</div>
-    <button onclick="eel.capture()();">Capture Emotion</button>
-    <button onclick="eel.random_song()();">Play Random Song</button>
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-mark" aria-hidden="true">♫</span>
+            <span>MOOD PLAYER</span>
+        </div>
+        <video id="camera-preview" class="camera-preview" autoplay playsinline muted hidden></video>
+        <div class="topbar-actions">
+            <span class="local-tag">ON-DEVICE</span>
+            <div id="account-controls" class="topbar-actions" hidden>
+                <span id="account-name" class="account-name"></span>
+                <button class="text-button" type="button" onclick="logout()">Sign out</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section id="auth-view" class="auth-card" aria-labelledby="auth-title" hidden>
+            <p class="eyebrow">Your private listening space</p>
+            <h1 id="auth-title">Welcome back.</h1>
+            <p class="auth-copy">Sign in to access your local playlist, or create an account to get started. Your account and music stay on this device.</p>
+            <form onsubmit="event.preventDefault(); authenticate('login');">
+                <label for="username">Username</label>
+                <input id="username" name="username" autocomplete="username" minlength="3" maxlength="32" required>
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="256" required>
+                <div class="auth-actions">
+                    <button id="login-button" class="primary-button" type="submit">Sign in</button>
+                    <button class="secondary-button" type="button" onclick="authenticate('register')">Create account</button>
+                </div>
+            </form>
+            <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+        </section>
+
+        <div id="app-view" hidden>
+        <section class="intro" aria-labelledby="page-title">
+            <p class="eyebrow">A moment, understood</p>
+            <h1 id="page-title">Find the feeling.<br>Meet the music.</h1>
+            <p class="intro-copy">Read your expression and discover the mood behind the moment.</p>
+        </section>
+
+        <section class="player-card" aria-label="Emotion detection">
+            <div class="card-heading">
+                <span class="section-label">YOUR MOOD</span>
+                <span id="status-pill" class="status-pill" data-state="idle" aria-live="polite">READY</span>
+            </div>
+
+            <div id="mood-display" class="mood-display" data-state="idle" aria-live="polite">
+                <div class="mood-orb">
+                    <span id="mood-icon" class="mood-icon" aria-hidden="true">♪</span>
+                </div>
+            </div>
+            <h2 id="emotion-label" class="emotion-label">Ready when you are</h2>
+            <p id="emotion-detail" class="emotion-detail">Take a breath, face the camera, and check in.</p>
+
+            <div class="actions">
+                <button id="capture-button" class="primary-button" type="button" onclick="captureEmotion()">
+                    <span id="button-label">Analyze my expression</span>
+                    <span aria-hidden="true">↗</span>
+                </button>
+                <button id="camera-button" class="secondary-button" type="button" data-enabled="false" aria-pressed="false" onclick="toggleCamera()">
+                    Turn camera on
+                </button>
+            </div>
+
+            <p class="camera-note">
+                <span aria-hidden="true">●</span>
+                <span id="camera-state">Camera is off until you turn it on.</span>
+            </p>
+            <p id="camera-privacy-note" class="camera-note">Camera access is needed for emotion detection.</p>
+        </section>
+
+        <section class="playlist-card" aria-labelledby="playlist-title">
+            <div class="playlist-heading">
+                <div>
+                    <h2 id="playlist-title">Your playlist</h2>
+                    <p id="song-count">0 tracks</p>
+                    <p class="storage-note">Songs stream to disk; no app size cap (uses available storage).</p>
+                </div>
+                <div class="playlist-tools">
+                    <select id="song-emotion" class="emotion-select" aria-label="Emotion category for added songs">
+                        <option value="angry">Angry</option>
+                        <option value="happy">Happy</option>
+                        <option value="sad">Sad</option>
+                        <option value="neutral" selected>Neutral</option>
+                    </select>
+                    <label id="add-songs-button" class="upload-button" for="song-files">＋ Add songs</label>
+                </div>
+                <input id="song-files" type="file" accept=".mp3,.wav,.ogg,.m4a,.flac,audio/*" multiple hidden onchange="addSongs(Array.from(this.files))">
+            </div>
+            <div id="playlist-list" class="playlist-list" aria-live="polite"></div>
+            <p id="now-playing" class="playlist-message" aria-live="polite"></p>
+            <audio id="audio-player" class="audio-player" controls preload="metadata"></audio>
+            <p id="playlist-message" class="playlist-message" role="status" aria-live="polite"></p>
+        </section>
+        </div>
+    </main>
+
+    <footer>Made for the moments between songs.</footer>
     <script type="text/javascript" src="/eel.js"></script>
 </body>
 </html>

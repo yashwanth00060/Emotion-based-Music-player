@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: emotion-based-music-player
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: python capture.py --host 0.0.0.0 --port $PORT
+    healthCheckPath: /main.html
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: CAMERA_MODE
+        value: browser
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: mood-player-data
+      mountPath: /var/data
+      sizeGB: 1

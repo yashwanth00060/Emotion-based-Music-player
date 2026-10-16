@@ -6,15 +6,11 @@ The Emotion-Based Music Player is a Python project that utilizes facial recognit
 
 ## Features
 
-1. **Emotion Detection:** The system can recognize emotions such as angry, happy, sad, and neutral based on facial expressions.
-
-2. **Music Player:** It features a built-in music player that plays songs corresponding to the detected emotion.
-
-3. **Queue Mode:** Users can create a queue of songs to be played consecutively.
-
-4. **Emotion Mode:** The system automatically selects songs based on the user's detected emotion.
-
-5. **Random Mode:** Play random songs from the playlist.
+1. **Local accounts:** Register and sign in to a local account. Passwords are stored as salted PBKDF2 hashes.
+2. **Emotion playlists:** Add MP3, WAV, OGG, M4A, and FLAC tracks to separate angry, happy, sad, and neutral categories; play or remove tracks from your account's playlist.
+3. **Camera privacy control:** The webcam starts off and can be switched on or off in the app.
+4. **Emotion detection:** Recognizes angry, happy, sad, and neutral expressions when the camera is on.
+5. **Local storage:** Accounts, sessions, playlists, and imported audio remain in the local `data/` directory.
 
 ## Project Structure
 
@@ -64,11 +60,32 @@ The Emotion-Based Music Player is a Python project that utilizes facial recognit
    python capture.py
    ```
 
+   The local interface uses port 8000 by default and falls back to port 8001 if 8000 is busy. To choose a port explicitly, use `python capture.py --port 8001`.
+
 3. The GUI will open, and the system will start capturing facial expressions.
 
-4. Follow on-screen instructions to capture emotions for model training.
+4. Create a local account or sign in.
+5. Add audio tracks to your playlist. Imported tracks are copied into local app storage.
+6. Turn on the camera when you want to analyze an expression, then turn it off when finished.
 
-5. Enjoy the music based on your detected emotion!
+## Local data and privacy
+
+Account and playlist data are stored in `data/music_player.sqlite3`; uploaded music is stored in `data/music/`. This data is excluded from Git by `.gitignore`. Passwords are never stored in plaintext. Camera access is off until enabled in the interface, and is released when switched off or when signing out. The app binds its local interface to `localhost`; it is intended for use on the same machine, not as a public or multi-device service. Back up or remove `data/` to manage locally stored accounts and music.
+
+Audio uploads are streamed to local disk in bounded chunks rather than loaded as a whole song into application memory. There is no app-imposed file-size limit; practical limits are available disk space and the local operating system. Supported file types are checked before a track is added.
+
+Choose an emotion when adding tracks, or change a track's category from its playlist row. Existing tracks from earlier versions are kept and placed in the neutral category by default; you can move them using the row's category selector.
+
+## Deploy to Render
+
+The included `render.yaml` configures a paid Render web service with a persistent disk at `/var/data`. The deployment uses the browser camera: the webcam remains off until the user enables it, and only the still frame submitted for emotion analysis is sent to the service. Frames are processed in memory and are not added to the song library.
+
+1. Push this project to a private or public GitHub repository.
+2. In Render, choose **New → Blueprint**, connect the repository, and apply the `render.yaml` Blueprint.
+3. Confirm the `starter` web-service plan and persistent disk before creating the service; the disk is required to retain accounts and playlists across redeploys.
+4. Wait for the deploy to become healthy, then open the HTTPS URL, register an account, and allow camera access when prompted.
+
+The web service requires `model2.xml` to be included in the repository. The disk retains the SQLite account database and audio files under `/var/data`. The hosted page uses HTTPS so browsers can grant camera access. Emotion recognition still runs on the Python host after the browser sends an image; this is a local-device deployment feature and is **not** a substitute for a privacy/security review before public use. Render may impose request, connection, or disk limits beyond the application's own upload logic.
 
 ## Options
 
